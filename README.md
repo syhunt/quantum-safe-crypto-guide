@@ -40,7 +40,7 @@ The good news is that the replacements are already standardized. NIST published 
 | File | Description |
 |---|---|
 | `README.md` | This guide in Markdown (you are here) |
-| `Cryptographic Migration Atlas.html` | Interactive version with search, filters by type and status, and a scenario switch. [View it live](https://www.syhunt.com/pqc/cryptographic-migration-atlas.htm), or open the file in any browser; it needs no build step or internet connection. |
+| `quantum-safe-crypto-guide.html` | Interactive version with search, filters by type and status, and a scenario switch. [View it live](https://www.syhunt.com/docs/various/quantum-safe-crypto-guide.html), or open the file in any browser; it needs no build step or internet connection. |
 
 ## Contents
 
