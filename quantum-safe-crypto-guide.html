@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cryptographic Migration Atlas</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0c1016;--panel:#121821;--panel2:#171f2b;--line:#253041;--line2:#1c2533;
+  --text:#e6ebf2;--muted:#94a0b2;--faint:#6b7789;--accent:#7cc4ff;
+  --red:#ff8a8a;--red-bg:rgba(255,110,110,.12);
+  --amber:#f2c66d;--amber-bg:rgba(242,198,109,.12);
+  --green:#7fdcaa;--green-bg:rgba(127,220,170,.12);
+  --blue:#7cc4ff;--blue-bg:rgba(124,196,255,.13);
+  --violet:#c5a3ff;--violet-bg:rgba(197,163,255,.13);
+  --radius:12px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:
+  radial-gradient(1200px 500px at 10% -10%,rgba(124,196,255,.10),transparent 60%),
+  radial-gradient(900px 400px at 95% 0%,rgba(197,163,255,.08),transparent 60%),var(--bg);
+  color:var(--text);font:14px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+main{max-width:1400px;margin:0 auto;padding:0 28px 56px}
+
+/* Credit bar */
+.credit{display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 16px;font-size:12.5px;color:var(--muted);
+  background:linear-gradient(90deg,rgba(124,196,255,.08),rgba(197,163,255,.08));border-bottom:1px solid var(--line2);letter-spacing:.01em}
+.credit strong{color:var(--text);font-weight:650}
+.credit .sep{color:var(--faint)}.credit a.repo{display:inline-flex;align-items:center;gap:6px;color:var(--text)}
+.credit .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+
+/* Hero */
+header.hero{padding:44px 0 8px}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:650}
+h1{font-size:clamp(28px,4vw,42px);letter-spacing:-.035em;line-height:1.1;margin:10px 0 12px;font-weight:750}
+.lede{color:var(--muted);max-width:90ch;margin:0;font-size:15px}
+
+/* Scenario + timeline cards */
+.grid{display:grid;gap:14px;margin-top:26px}
+.grid.cols3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card{background:var(--panel);border:1px solid var(--line2);border-radius:var(--radius);padding:16px 18px}
+.card h3{margin:0 0 6px;font-size:13px;font-weight:650;display:flex;align-items:center;gap:8px}
+.card p{margin:0;color:var(--muted);font-size:13px}
+.tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;letter-spacing:.02em}
+.tag.a{background:var(--blue-bg);color:var(--blue)}.tag.b{background:var(--violet-bg);color:var(--violet)}.tag.t{background:var(--amber-bg);color:var(--amber)}
+.timeline{display:flex;gap:10px;margin-top:10px}
+.timeline div{flex:1;border-left:2px solid var(--amber);padding:2px 0 2px 10px}
+.timeline b{display:block;font-size:18px;letter-spacing:-.02em}
+.timeline span{font-size:12px;color:var(--muted)}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:22px 0 0}
+.stat{all:unset;cursor:pointer;background:var(--panel);border:1px solid var(--line2);border-radius:var(--radius);padding:12px 14px;transition:border-color .15s,transform .15s}
+.stat:hover{transform:translateY(-1px);border-color:var(--line)}
+.stat:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.stat[aria-pressed="true"]{border-color:currentColor}
+.stat .n{font-size:24px;font-weight:750;letter-spacing:-.03em;display:block}
+.stat .l{font-size:12px;color:var(--muted)}
+.stat.replace{color:var(--red)}.stat.review{color:var(--amber)}.stat.retain{color:var(--green)}.stat.adopt{color:var(--blue)}.stat.watch{color:var(--violet)}
+
+/* Toolbar */
+.toolbar{position:sticky;top:0;z-index:5;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:22px 0 0;padding:12px 0;
+  background:linear-gradient(var(--bg) 75%,transparent)}
+.search{position:relative;flex:1;min-width:200px;max-width:360px}
+.search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);opacity:.55}
+input,select{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:9px 12px;outline:none}
+input{width:100%;padding-left:34px}
+input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(124,196,255,.15)}
+.seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:3px}
+.seg button{all:unset;cursor:pointer;padding:6px 12px;border-radius:7px;font-size:13px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--panel2);color:var(--text);box-shadow:inset 0 0 0 1px var(--line)}
+.seg button:focus-visible{outline:2px solid var(--accent)}
+.count{margin-left:auto;color:var(--faint);font-size:12px}
+.clear{all:unset;cursor:pointer;font-size:12px;color:var(--accent);display:none}
+
+/* Table */
+.tablewrap{background:var(--panel);border:1px solid var(--line2);border-radius:var(--radius);overflow:hidden}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th{font-size:12px;font-weight:650;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;background:var(--panel2);padding:13px 16px;text-align:left;vertical-align:bottom;border-bottom:1px solid var(--line)}
+th small{display:block;text-transform:none;letter-spacing:0;color:var(--faint);font-weight:400;margin-top:2px;font-size:11.5px}
+td{padding:14px 16px;border-bottom:1px solid var(--line2);vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+tbody tr{transition:background .12s}
+tbody tr:hover{background:rgba(255,255,255,.02)}
+tr.group td{background:rgba(255,255,255,.015);padding:9px 16px;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.algo{font-weight:650;font-size:14px;overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{font:600 12.5px/1.3 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:3px 7px;color:var(--text)}
+.typ{display:block;margin-top:7px;font-size:12px;color:var(--faint)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;margin-bottom:6px;letter-spacing:.02em}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.pill.replace{background:var(--red-bg);color:var(--red)}.pill.review{background:var(--amber-bg);color:var(--amber)}
+.pill.retain{background:var(--green-bg);color:var(--green)}.pill.adopt{background:var(--blue-bg);color:var(--blue)}
+.pill.watch{background:var(--violet-bg);color:var(--violet)}
+.pill.high{background:var(--red-bg);color:var(--red)}.pill.cond{background:var(--amber-bg);color:var(--amber)}
+.pill.none{background:rgba(148,160,178,.12);color:var(--muted)}
+.risk{color:var(--text);font-size:13.5px}
+.act{display:block;color:var(--muted);font-size:12.5px;margin-top:4px}
+.act::before{content:"→ ";color:var(--faint)}
+.repl{font-size:13.5px;color:var(--text)}
+.empty{text-align:center;color:var(--muted);padding:40px}
+body.onlyA .colB,body.onlyB .colA{display:none}
+
+/* Notes */
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px}
+.notes .card p{font-size:13px}
+footer{margin-top:28px;padding-top:18px;border-top:1px solid var(--line2);font-size:12.5px;color:var(--muted);line-height:1.8}
+footer .links{display:flex;flex-wrap:wrap;gap:6px 16px;margin:6px 0 10px}
+
+@media(max-width:1000px){.grid.cols3,.notes{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){
+  main{padding:0 14px 40px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .count{margin-left:0;width:100%}
+  table,thead,tbody,tr,td{display:block}thead{display:none}
+  .tablewrap{background:transparent;border:0}
+  tbody tr:not(.group){background:var(--panel);border:1px solid var(--line2);border-radius:var(--radius);margin-bottom:10px;padding:4px 0}
+  tr.group td{background:transparent;padding:16px 4px 8px}
+  td{border:0;padding:8px 16px}
+  td[data-label]::before{content:attr(data-label);display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);margin-bottom:4px}
+}
+@media print{
+  :root{color-scheme:light}
+  body{background:#fff;color:#000}
+  .toolbar,.stats{display:none}
+  .card,.tablewrap,th,td,tr.group td{background:#fff!important;border-color:#ccc!important;color:#000}
+  .lede,.card p,.act,.typ,footer,th small{color:#444!important}
+  .chip{background:#f3f3f3;border-color:#ccc;color:#000}
+  tr{break-inside:avoid}thead{display:table-header-group}
+  .credit{background:none;color:#333;border-color:#ccc}
+}
+</style>
+</head>
+<body>
+<div class="credit"><span class="dot" aria-hidden="true"></span><span>Credits: <strong><a href="https://www.syhunt.com/" target="_blank" rel="noopener">Syhunt</a></strong></span><span class="sep" aria-hidden="true">·</span><a class="repo" href="https://github.com/syhunt/quantum-safe-crypto-guide" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>View on GitHub</a></div>
+<main>
+  <header class="hero">
+    <div class="eyebrow">Post-quantum readiness guide</div>
+    <h1>Cryptographic Migration Atlas</h1>
+    <p class="lede">One inventory of common algorithms, assessed under two scenarios. Use it to see what to replace, what to review and what you can keep, and to set priorities for your migration to post-quantum cryptography (PQC).</p>
+  </header>
+
+  <section class="grid cols3" aria-label="Scenarios and timeline">
+    <div class="card">
+      <h3><span class="tag a">Scenario A</span> Established quantum threat</h3>
+      <p>Follows published NIST PQC guidance. Shor's algorithm breaks RSA, finite-field Diffie–Hellman and elliptic-curve cryptography. Grover's algorithm only weakens symmetric ciphers and hashes, so suitable parameters keep them safe.</p>
+    </div>
+    <div class="card">
+      <h3><span class="tag b">Scenario B</span> Hypothetical AI breakthrough</h3>
+      <p>Supposes an AI-assisted classical advance against RSA or elliptic-curve problems. This is a stress test, <em>not</em> an established break. It changes priorities, not which algorithms you end up on.</p>
+    </div>
+    <div class="card">
+      <h3><span class="tag t">NIST IR 8547</span> Transition dates</h3>
+      <p>Final report, October 2026. These dates cover every approved key size of quantum-vulnerable public-key algorithms.</p>
+      <div class="timeline">
+        <div><b>2030</b><span>Deprecated after this year</span></div>
+        <div><b>2035</b><span>Disallowed after this year</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="stats" id="stats" aria-label="Filter by Scenario A status"></section>
+
+  <div class="toolbar" role="search">
+    <label class="search">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="search" type="search" placeholder="Search algorithms, e.g. RSA, SHA-256, Kyber…" aria-label="Search algorithms">
+    </label>
+    <select id="type" aria-label="Filter by type"><option value="">All types</option></select>
+    <div class="seg" role="group" aria-label="Scenarios shown">
+      <button data-view="both" aria-pressed="true">Both</button>
+      <button data-view="A" aria-pressed="false">A only</button>
+      <button data-view="B" aria-pressed="false">B only</button>
+    </div>
+    <button class="clear" id="clear">Clear filters</button>
+    <span class="count" id="count" aria-live="polite"></span>
+  </div>
+
+  <div class="tablewrap">
+    <table>
+      <colgroup><col style="width:21%"><col class="colA" style="width:25%"><col class="colB" style="width:27%"><col style="width:27%"></colgroup>
+      <thead><tr>
+        <th>Algorithm</th>
+        <th class="colA">Scenario A<small>Established PQC guidance</small></th>
+        <th class="colB">Scenario B<small>Hypothetical AI breakthrough</small></th>
+        <th>Replacement / guidance<small>Target state for both scenarios</small></th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+
+  <section class="notes">
+    <div class="card"><h3>Key establishment ≠ bulk encryption</h3><p>ML-KEM sets up a shared key. It does not encrypt data directly. Pair it with an authenticated symmetric cipher such as AES-256-GCM. In TLS, the hybrid X25519MLKEM768 group is the common way to deploy it today.</p></div>
+    <div class="card"><h3>Symmetric crypto mostly stays</h3><p>Modern symmetric ciphers, MACs and hashes need no blanket replacement. Their security depends on key length, output length and how they are used, so check those parameters rather than swapping algorithms.</p></div>
+    <div class="card"><h3>Plan for crypto-agility</h3><p>No algorithm is guaranteed to resist future mathematical or AI-driven discoveries. Keep an inventory, make algorithms configurable, and consider hash-based signatures where you want diversity from lattices.</p></div>
+  </section>
+
+  <footer>
+    <strong style="color:var(--text)">Standards references</strong>
+    <div class="links">
+      <a href="https://csrc.nist.gov/projects/post-quantum-cryptography" target="_blank" rel="noopener">NIST PQC project</a>
+      <a href="https://csrc.nist.gov/pubs/fips/203/final" target="_blank" rel="noopener">FIPS 203 (ML-KEM)</a>
+      <a href="https://csrc.nist.gov/pubs/fips/204/final" target="_blank" rel="noopener">FIPS 204 (ML-DSA)</a>
+      <a href="https://csrc.nist.gov/pubs/fips/205/final" target="_blank" rel="noopener">FIPS 205 (SLH-DSA)</a>
+      <a href="https://csrc.nist.gov/pubs/ir/8547/final" target="_blank" rel="noopener">NIST IR 8547 (transition)</a>
+      <a href="https://csrc.nist.gov/projects/post-quantum-cryptography/faqs" target="_blank" rel="noopener">NIST PQC FAQs</a>
+    </div>
+    The suggested parameter sets are examples, not mandatory equivalents. Check protocol support, library maturity and your own compliance requirements separately. Standards marked “Watch” were still drafts when this guide was written, so confirm their current status before relying on them.<br>
+    Credits: <a href="https://www.syhunt.com/" target="_blank" rel="noopener">Syhunt</a> · Source and Markdown version: <a href="https://github.com/syhunt/quantum-safe-crypto-guide" target="_blank" rel="noopener">github.com/syhunt/quantum-safe-crypto-guide</a>
+  </footer>
+</main>
+
+<script>
+/* status (Scenario A): replace | review | retain | adopt | watch
+   bLevel (Scenario B): high | cond | none                         */
+const T={
+  ke:'Key establishment', ae:'Public-key encryption', sig:'Digital signature',
+  sym:'Symmetric encryption', hash:'Hash function', mac:'Message authentication',
+  kdf:'Key derivation', pw:'Password hashing'
+};
+const ORDER=[T.ae,T.ke,T.sig,T.sym,T.hash,T.mac,T.kdf,T.pw];
+const NONE='No additional impact established';
+const data=[];
+function add(names,type,status,aRisk,repl,bLevel,bRisk,bAct){
+  data.push({names:names.split('|'),type,status,aRisk,repl,
+    bLevel:bLevel||'none',bRisk:bRisk||NONE,bAct:bAct||''});
+}
+
+/* Public-key encryption */
+add('RSA-1024',T.ae,'replace','Quantum-vulnerable and already too weak today','ML-KEM-768 + AES-256-GCM',
+  'high','Directly affected if RSA factoring is weakened','Remove immediately; already obsolete');
+add('RSA-2048|RSA-3072',T.ae,'replace','Quantum-vulnerable (Shor); deprecated by NIST after 2030','ML-KEM-768 + AES-256-GCM',
+  'high','Directly affected if RSA factoring is weakened','Urgent priority; assess harvest-now-decrypt-later exposure');
+add('RSA-4096',T.ae,'replace','Quantum-vulnerable; a larger key buys little against Shor','ML-KEM-1024 + AES-256-GCM',
+  'high','Larger keys may not help against a structural break','Prioritize migration');
+add('ElGamal',T.ae,'replace','Quantum-vulnerable','ML-KEM + AES-256-GCM',
+  'cond','Only if discrete-logarithm methods also advance','Accelerate migration');
+
+/* Key establishment */
+add('DH|DHE',T.ke,'replace','Quantum-vulnerable','ML-KEM-768',
+  'cond','Only if finite-field discrete-log methods advance','Accelerate migration');
+add('ECDH|ECDHE|X25519',T.ke,'replace','Quantum-vulnerable','ML-KEM-768; hybrid X25519MLKEM768 during transition',
+  'high','Affected if elliptic-curve discrete logs are weakened','Prioritize PQC key establishment');
+add('X448',T.ke,'replace','Quantum-vulnerable','ML-KEM-1024',
+  'high','Affected if elliptic-curve discrete logs are weakened','Prioritize PQC key establishment');
+add('X25519MLKEM768 (hybrid)',T.ke,'adopt','Hybrid: stays secure if either component holds','Adopt now for TLS 1.3 where supported',
+  'none','The ML-KEM half still protects the session','Recommended transition choice');
+add('ML-KEM-512|ML-KEM-768|ML-KEM-1024',T.ke,'adopt','Post-quantum standard · FIPS 203 (final)','Adopt; ML-KEM-768 is the common default',
+  'none','No practical break known; resistance to AI-found attacks not guaranteed','Adopt; monitor lattice cryptanalysis');
+add('HQC',T.ke,'watch','Selected by NIST in 2025 as a backup KEM; standard in development','Track for algorithm diversity; not yet a final FIPS',
+  'none','Code-based, so independent of lattice assumptions','Monitor as a non-lattice fallback');
+
+/* Signatures */
+add('RSA-PSS|RSA PKCS#1 v1.5',T.sig,'replace','Quantum-vulnerable','ML-DSA-65 or ML-DSA-87',
+  'high','Signature forgery possible if RSA falls','Prioritize, starting with long-lived roots and code signing');
+add('DSA',T.sig,'replace','Quantum-vulnerable; no longer approved for new signatures (FIPS 186-5)','ML-DSA-65',
+  'cond','Only if finite-field discrete-log methods advance','Replace');
+add('ECDSA P-256|Ed25519',T.sig,'replace','Quantum-vulnerable; deprecated by NIST after 2030','ML-DSA-44 or ML-DSA-65',
+  'high','Private-key recovery possible if ECC falls','Prioritize ML-DSA or SLH-DSA');
+add('ECDSA P-384',T.sig,'replace','Quantum-vulnerable','ML-DSA-65',
+  'high','Private-key recovery possible if ECC falls','Prioritize signature migration');
+add('ECDSA P-521|Ed448',T.sig,'replace','Quantum-vulnerable','ML-DSA-87',
+  'high','Private-key recovery possible if ECC falls','Prioritize signature migration');
+add('ECDSA secp256k1|Schnorr (ECC)|BLS',T.sig,'replace','Quantum-vulnerable; common in blockchains','ML-DSA or SLH-DSA; requires protocol changes',
+  'high','Depends on the specific mathematical advance','Plan protocol-level migration early');
+add('ML-DSA-44|ML-DSA-65|ML-DSA-87',T.sig,'adopt','Post-quantum standard · FIPS 204 (final)','Adopt as the general-purpose signature',
+  'none','No practical break known; resistance to AI-found attacks not guaranteed','Adopt; monitor lattice cryptanalysis');
+add('SLH-DSA (SPHINCS+)',T.sig,'adopt','Post-quantum standard · FIPS 205 (final); large signatures','Adopt where conservative assurance matters (roots, firmware)',
+  'none','Relies only on hash-function security','Good hedge against lattice surprises');
+add('XMSS|LMS',T.sig,'adopt','Stateful hash-based signatures (NIST SP 800-208)','Use for firmware and code signing; manage signing state carefully',
+  'none','Relies only on hash-function security','Suitable for controlled signing environments');
+add('FN-DSA (Falcon)',T.sig,'watch','Lattice signature; draft FIPS 206. Compact, but hard to implement safely','Plan and test; deploy once FIPS 206 is final',
+  'none','No practical break known; resistance to AI-found attacks not guaranteed','Consider where signature size is critical');
+
+/* Symmetric */
+add('DES|3DES|RC2|RC4|Blowfish',T.sym,'replace','Legacy, broken or disallowed regardless of quantum','AES-256-GCM or ChaCha20-Poly1305',
+  'none','Their existing classical weaknesses remain','Replace now, with or without a quantum threat');
+add('AES-128',T.sym,'review','Still considered adequate; smaller quantum margin','Retain; prefer AES-256 for long-lived or high-value data',
+  'none','','Retain; consider AES-256');
+add('AES-192',T.sym,'retain','Substantial security margin','Retain; optionally upgrade to AES-256');
+add('AES-256|AES-256-GCM|AES-256-XTS|ChaCha20-Poly1305',T.sym,'retain','Strong expected quantum resistance','Retain; no PQC replacement needed');
+
+/* Hashes */
+add('MD4|MD5|SHA-1',T.hash,'replace','Already broken for collision-sensitive uses','SHA-256, SHA-384 or SHA3-256');
+add('RIPEMD-160|SHA-224|SHA3-224',T.hash,'review','Limited collision-security margin','Move to SHA-256 / SHA-384 or SHA3-256 / SHA3-384');
+add('SHA-256|SHA3-256',T.hash,'retain','Secure; Grover gives only a modest preimage speed-up','Retain; use a longer digest where policy requires');
+add('SHA-384|SHA-512|SHA3-384|SHA3-512',T.hash,'retain','Strong expected quantum resistance','Retain; no PQC replacement needed');
+add('SHAKE128|SHAKE256',T.hash,'retain','Security depends on output length','Retain with adequate output length (≥ 256 bits)');
+add('BLAKE2|BLAKE3',T.hash,'retain','Security depends on output length','Retain with adequate output length');
+
+/* MAC / KDF / passwords */
+add('HMAC-SHA256|HMAC-SHA384|HMAC-SHA512',T.mac,'retain','Secure with a sufficiently strong secret key','Retain; use keys of at least 256 bits');
+add('PBKDF2-HMAC-SHA256|HKDF',T.kdf,'retain','No Shor-style break applies','Retain; review iteration counts and input entropy');
+add('bcrypt',T.pw,'review','Not broken by quantum algorithms; has a 72-byte input limit','Retain if adequate; prefer Argon2id for new systems');
+add('scrypt|Argon2id',T.pw,'retain','Not broken by quantum algorithms','Retain; review cost parameters');
+
+const STATUS={replace:'Replace',review:'Review',retain:'Retain',adopt:'Adopt',watch:'Watch'};
+const BLEVEL={high:'Elevated priority',cond:'Conditional',none:'No change'};
+const $=id=>document.getElementById(id);
+const state={q:'',type:'',status:''};
+
+/* Type filter */
+for(const t of ORDER.filter(t=>data.some(d=>d.type===t))){
+  const o=document.createElement('option');o.value=o.textContent=t;$('type').append(o);
+}
+/* Stat buttons */
+for(const k of Object.keys(STATUS)){
+  const n=data.reduce((s,d)=>s+(d.status===k?d.names.length:0),0);
+  const b=document.createElement('button');
+  b.className='stat '+k;b.dataset.status=k;b.setAttribute('aria-pressed','false');
+  b.innerHTML='<span class="n">'+n+'</span><span class="l">'+STATUS[k]+'</span>';
+  b.title='Show only “'+STATUS[k]+'” algorithms';
+  b.onclick=()=>{state.status=state.status===k?'':k;render()};
+  $('stats').append(b);
+}
+
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+
+function render(){
+  const q=state.q.toLowerCase();
+  const list=data.filter(d=>(!state.type||d.type===state.type)&&(!state.status||d.status===state.status)&&
+    [d.names.join(' '),d.type,d.aRisk,d.repl,d.bRisk,d.bAct,STATUS[d.status]].join(' ').toLowerCase().includes(q));
+  const rows=$('rows');rows.replaceChildren();
+  let total=0;
+  for(const t of ORDER){
+    const group=list.filter(d=>d.type===t);if(!group.length)continue;
+    const g=el('tr','group');const gc=el('td',null,t);gc.colSpan=4;g.append(gc);rows.append(g);
+    for(const d of group){
+      total+=d.names.length;
+      const tr=document.createElement('tr');
+      const c1=el('td');c1.dataset.label='Algorithm';
+      const chips=el('div','chips');d.names.forEach(n=>chips.append(el('span','chip',n)));
+      c1.append(chips,el('span','typ',d.type));
+      const c2=el('td','colA');c2.dataset.label='Scenario A';
+      c2.append(el('span','pill '+d.status,STATUS[d.status]),el('div','risk',d.aRisk));
+      const c3=el('td','colB');c3.dataset.label='Scenario B';
+      c3.append(el('span','pill '+d.bLevel,BLEVEL[d.bLevel]),el('div','risk',d.bRisk));
+      if(d.bAct)c3.append(el('span','act',d.bAct));
+      const c4=el('td');c4.dataset.label='Replacement / guidance';c4.append(el('div','repl',d.repl));
+      tr.append(c1,c2,c3,c4);rows.append(tr);
+    }
+  }
+  if(!list.length){const tr=el('tr');const td=el('td','empty','No matching algorithms. Try a different search or clear the filters.');td.colSpan=4;tr.append(td);rows.append(tr)}
+  const all=data.reduce((s,d)=>s+d.names.length,0);
+  $('count').textContent=total+' of '+all+' algorithms';
+  document.querySelectorAll('.stat').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.status===state.status)));
+  $('clear').style.display=(state.q||state.type||state.status)?'inline':'none';
+}
+$('search').addEventListener('input',e=>{state.q=e.target.value;render()});
+$('type').addEventListener('input',e=>{state.type=e.target.value;render()});
+$('clear').onclick=()=>{state.q=state.type=state.status='';$('search').value='';$('type').value='';render()};
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  document.body.classList.toggle('onlyA',b.dataset.view==='A');
+  document.body.classList.toggle('onlyB',b.dataset.view==='B');
+});
+render();
+</script>
+</body>
+</html>
