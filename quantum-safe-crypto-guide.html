@@ -102,7 +102,18 @@ tr.group td{background:rgba(255,255,255,.015);padding:9px 16px;font-size:11.5px;
 .act::before{content:"→ ";color:var(--faint)}
 .repl{font-size:13.5px;color:var(--text)}
 .empty{text-align:center;color:var(--muted);padding:40px}
-body.onlyA .colB,body.onlyB .colA{display:none}
+body.onlyA .colB{display:none}
+body.onlyA .colC{display:none}
+body.onlyA .colD{display:none}
+body.onlyB .colA{display:none}
+body.onlyB .colC{display:none}
+body.onlyB .colD{display:none}
+body.onlyC .colA{display:none}
+body.onlyC .colB{display:none}
+body.onlyC .colD{display:none}
+body.onlyD .colA{display:none}
+body.onlyD .colB{display:none}
+body.onlyD .colC{display:none}
 
 /* Notes */
 .notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px}
@@ -132,6 +143,8 @@ footer .links{display:flex;flex-wrap:wrap;gap:6px 16px;margin:6px 0 10px}
   tr{break-inside:avoid}thead{display:table-header-group}
   .credit{background:none;color:#333;border-color:#ccc}
 }
+
+main{max-width:1600px}.grid.cols3{grid-template-columns:repeat(2,minmax(0,1fr))}.grid.cols3 .card:last-child{grid-column:1/-1}.update{margin-top:16px}.update summary{cursor:pointer;font-weight:650}.update p{margin-top:10px}.scope{color:var(--muted);font-size:13px;margin:16px 0 0}.seg{flex-wrap:wrap}.pill{background:none!important;padding:0;border-radius:0;margin-bottom:4px}.chip{background:none;border:0;padding:0}.chips{gap:4px 8px}td,th{padding:10px 12px}.risk,.repl{font-size:13px}.act{font-size:12px}.tablewrap{overflow-x:auto}@media(min-width:761px){body:not(.onlyA):not(.onlyB):not(.onlyC):not(.onlyD) table{min-width:1050px}}@media(max-width:760px){.grid.cols3{grid-template-columns:1fr}}@media print{table{min-width:0!important}.risk,.repl{color:#000!important}}
 </style>
 </head>
 <body>
@@ -140,18 +153,20 @@ footer .links{display:flex;flex-wrap:wrap;gap:6px 16px;margin:6px 0 10px}
   <header class="hero">
     <div class="eyebrow">Post-quantum readiness guide</div>
     <h1>Cryptographic Migration Atlas</h1>
-    <p class="lede">One inventory of common algorithms, assessed under two scenarios. Use it to see what to replace, what to review and what you can keep, and to set priorities for your migration to post-quantum cryptography (PQC).</p>
+    <p class="lede">One inventory of common algorithms, assessed under four scenarios. Use it to see what to replace, what to review and what you can keep, and to set priorities for your migration to post-quantum cryptography (PQC).</p>
   </header>
 
   <section class="grid cols3" aria-label="Scenarios and timeline">
     <div class="card">
       <h3><span class="tag a">Scenario A</span> Established quantum threat</h3>
-      <p>Follows published NIST PQC guidance. Shor's algorithm breaks RSA, finite-field Diffie–Hellman and elliptic-curve cryptography. Grover's algorithm only weakens symmetric ciphers and hashes, so suitable parameters keep them safe.</p>
+      <p>Follows published NIST PQC guidance. Shor's algorithm breaks RSA, finite-field Diffie–Hellman and elliptic-curve cryptography. Generic quantum search reduces security margins; modern symmetric primitives can remain suitable with adequate parameters.</p>
     </div>
     <div class="card">
       <h3><span class="tag b">Scenario B</span> Hypothetical AI breakthrough</h3>
-      <p>Supposes an AI-assisted classical advance against RSA or elliptic-curve problems. This is a stress test, <em>not</em> an established break. It changes priorities, not which algorithms you end up on.</p>
+      <p>Supposes an AI-assisted classical advance against RSA or elliptic-curve problems. This is a stress test, <em>not</em> an established break. It changes priorities under the assumed RSA/ECC-specific advance; broader discoveries could require different replacements.</p>
     </div>
+    <div class="card"><h3><span class="tag b">Scenario C</span> Practical classical quantum-equivalent attacks (P = BQP)</h3><p>Hypothetical: all bounded-error quantum polynomial-time decision problems become classically polynomial-time solvable. Factoring and discrete logarithms then have classical polynomial-time solutions via decision-to-search reductions. Practical attacks would remove the quantum-hardware barrier; modern symmetric and PQC primitives are not automatically broken.</p></div>
+    <div class="card"><h3><span class="tag b">Scenario D</span> Practical P = NP</h3><p>Extreme hypothetical: a practical polynomial-time solver for NP-complete problems would undermine computational cryptography, including PQC, symmetric key recovery and hash preimages. Actual costs and parameters matter; no general computational replacement is established. Information-theoretic security is a limited alternative, not a drop-in solution.</p></div>
     <div class="card">
       <h3><span class="tag t">NIST IR 8547</span> Transition dates</h3>
       <p>Final report, October 2026. These dates cover every approved key size of quantum-vulnerable public-key algorithms.</p>
@@ -162,6 +177,8 @@ footer .links{display:flex;flex-wrap:wrap;gap:6px 16px;margin:6px 0 10px}
     </div>
   </section>
 
+  <details class="card update"><summary>Update — December 4, 2026</summary><p>December 4, 2026 — Expanded from two to four scenarios. Added P = BQP and P = NP stress tests, per-algorithm impacts and scenario-specific guidance. Reports claim a currently galactic P = BQP algorithm was disclosed to intelligence officials, that a practical implementation may follow, and that NSA/NIST actions may soften the impact. These claims are unverified: no public proof, practical implementation or attack benchmarks have been established here. Polynomial time does not guarantee practical runtime, and optimization is not guaranteed. Accelerated PQC deployment can mitigate Scenario C if the chosen primitives remain secure; it cannot by itself resolve Scenario D. Scenario D is a separate theoretical stress test, not a claim made by the reported P = BQP discovery.</p><p><a href="https://beincrypto.com/openai-shkreli-p-bqp-encryption-claim/">Reporting on the unverified claim</a> · <a href="https://www.claymath.org/millennium/p-vs-np/">P vs NP background</a></p></details>
+  <p class="scope">Scenario A is the baseline. B–D are hypothetical. Replacement guidance applies to A–C only; under D there is no established general-purpose computational replacement.</p>
   <section class="stats" id="stats" aria-label="Filter by Scenario A status"></section>
 
   <div class="toolbar" role="search">
@@ -171,9 +188,11 @@ footer .links{display:flex;flex-wrap:wrap;gap:6px 16px;margin:6px 0 10px}
     </label>
     <select id="type" aria-label="Filter by type"><option value="">All types</option></select>
     <div class="seg" role="group" aria-label="Scenarios shown">
-      <button data-view="both" aria-pressed="true">Both</button>
+      <button data-view="all" aria-pressed="true">All four</button>
       <button data-view="A" aria-pressed="false">A only</button>
       <button data-view="B" aria-pressed="false">B only</button>
+      <button data-view="C" aria-pressed="false">C only</button>
+      <button data-view="D" aria-pressed="false">D only</button>
     </div>
     <button class="clear" id="clear">Clear filters</button>
     <span class="count" id="count" aria-live="polite"></span>
@@ -181,12 +200,14 @@ footer .links{display:flex;flex-wrap:wrap;gap:6px 16px;margin:6px 0 10px}
 
   <div class="tablewrap">
     <table>
-      <colgroup><col style="width:21%"><col class="colA" style="width:25%"><col class="colB" style="width:27%"><col style="width:27%"></colgroup>
+      <colgroup><col style="width:17%"><col class="colA"><col class="colB"><col class="colC"><col class="colD"><col style="width:19%"></colgroup>
       <thead><tr>
         <th>Algorithm</th>
         <th class="colA">Scenario A<small>Established PQC guidance</small></th>
         <th class="colB">Scenario B<small>Hypothetical AI breakthrough</small></th>
-        <th>Replacement / guidance<small>Target state for both scenarios</small></th>
+        <th class="colC">Scenario C<small>Practical P = BQP</small></th>
+        <th class="colD">Scenario D<small>Practical P = NP</small></th>
+        <th>Replacement / guidance<small>Baseline for A–C only</small></th>
       </tr></thead>
       <tbody id="rows"></tbody>
     </table>
@@ -247,7 +268,7 @@ add('ECDH|ECDHE|X25519',T.ke,'replace','Quantum-vulnerable','ML-KEM-768; hybrid 
 add('X448',T.ke,'replace','Quantum-vulnerable','ML-KEM-1024',
   'high','Affected if elliptic-curve discrete logs are weakened','Prioritize PQC key establishment');
 add('X25519MLKEM768 (hybrid)',T.ke,'adopt','Hybrid: stays secure if either component holds','Adopt now for TLS 1.3 where supported',
-  'none','The ML-KEM half still protects the session','Recommended transition choice');
+  'none','The ML-KEM half can still protect the session if secure and correctly combined','Recommended transition choice');
 add('ML-KEM-512|ML-KEM-768|ML-KEM-1024',T.ke,'adopt','Post-quantum standard · FIPS 203 (final)','Adopt; ML-KEM-768 is the common default',
   'none','No practical break known; resistance to AI-found attacks not guaranteed','Adopt; monitor lattice cryptanalysis');
 add('HQC',T.ke,'watch','Selected by NIST in 2025 as a backup KEM; standard in development','Track for algorithm diversity; not yet a final FIPS',
@@ -269,9 +290,9 @@ add('ECDSA secp256k1|Schnorr (ECC)|BLS',T.sig,'replace','Quantum-vulnerable; com
 add('ML-DSA-44|ML-DSA-65|ML-DSA-87',T.sig,'adopt','Post-quantum standard · FIPS 204 (final)','Adopt as the general-purpose signature',
   'none','No practical break known; resistance to AI-found attacks not guaranteed','Adopt; monitor lattice cryptanalysis');
 add('SLH-DSA (SPHINCS+)',T.sig,'adopt','Post-quantum standard · FIPS 205 (final); large signatures','Adopt where conservative assurance matters (roots, firmware)',
-  'none','Relies only on hash-function security','Good hedge against lattice surprises');
+  'none','Relies on hash-based security assumptions','Good hedge against lattice surprises');
 add('XMSS|LMS',T.sig,'adopt','Stateful hash-based signatures (NIST SP 800-208)','Use for firmware and code signing; manage signing state carefully',
-  'none','Relies only on hash-function security','Suitable for controlled signing environments');
+  'none','Relies on hash-based security assumptions','Suitable for controlled signing environments');
 add('FN-DSA (Falcon)',T.sig,'watch','Lattice signature; draft FIPS 206. Compact, but hard to implement safely','Plan and test; deploy once FIPS 206 is final',
   'none','No practical break known; resistance to AI-found attacks not guaranteed','Consider where signature size is critical');
 
@@ -286,7 +307,7 @@ add('AES-256|AES-256-GCM|AES-256-XTS|ChaCha20-Poly1305',T.sym,'retain','Strong e
 /* Hashes */
 add('MD4|MD5|SHA-1',T.hash,'replace','Already broken for collision-sensitive uses','SHA-256, SHA-384 or SHA3-256');
 add('RIPEMD-160|SHA-224|SHA3-224',T.hash,'review','Limited collision-security margin','Move to SHA-256 / SHA-384 or SHA3-256 / SHA3-384');
-add('SHA-256|SHA3-256',T.hash,'retain','Secure; Grover gives only a modest preimage speed-up','Retain; use a longer digest where policy requires');
+add('SHA-256|SHA3-256',T.hash,'retain','Secure; Generic quantum search gives a quadratic preimage speed-up','Retain; use a longer digest where policy requires');
 add('SHA-384|SHA-512|SHA3-384|SHA3-512',T.hash,'retain','Strong expected quantum resistance','Retain; no PQC replacement needed');
 add('SHAKE128|SHAKE256',T.hash,'retain','Security depends on output length','Retain with adequate output length (≥ 256 bits)');
 add('BLAKE2|BLAKE3',T.hash,'retain','Security depends on output length','Retain with adequate output length');
@@ -296,6 +317,20 @@ add('HMAC-SHA256|HMAC-SHA384|HMAC-SHA512',T.mac,'retain','Secure with a sufficie
 add('PBKDF2-HMAC-SHA256|HKDF',T.kdf,'retain','No Shor-style break applies','Retain; review iteration counts and input entropy');
 add('bcrypt',T.pw,'review','Not broken by quantum algorithms; has a 72-byte input limit','Retain if adequate; prefer Argon2id for new systems');
 add('scrypt|Argon2id',T.pw,'retain','Not broken by quantum algorithms','Retain; review cost parameters');
+
+
+function impact(d){
+  let c=['none','No automatic break; existing guidance stands'], e=['high','Computational security undermined'];
+  if([T.ae,T.ke,T.sig].includes(d.type)){
+    c=d.names.some(n=>n.includes('hybrid'))?['cond','Classical component falls; ML-KEM remains conditional']:d.status==='replace'?['high','Classical attack if practical']:['none','No automatic break; monitor cryptanalysis'];
+  }else if(d.type===T.sym){e[1]='Key recovery in principle';}
+  else if(d.type===T.hash){e[1]='Preimage / collision search in principle';}
+  else {c[1]='No automatic break';e[1]=d.type===T.mac?'Key recovery / forgery in principle':d.type===T.kdf?'Secret recovery in principle, given verifiable constraints':'Password recovery in principle, given verifiable constraints';}
+  return {cLevel:c[0],cRisk:c[1],dLevel:e[0],dRisk:e[1]};
+}
+for(const d of data)Object.assign(d,impact(d));
+let view='all';
+const span=()=>view==='all'?6:3;
 
 const STATUS={replace:'Replace',review:'Review',retain:'Retain',adopt:'Adopt',watch:'Watch'};
 const BLEVEL={high:'Elevated priority',cond:'Conditional',none:'No change'};
@@ -322,12 +357,12 @@ function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className
 function render(){
   const q=state.q.toLowerCase();
   const list=data.filter(d=>(!state.type||d.type===state.type)&&(!state.status||d.status===state.status)&&
-    [d.names.join(' '),d.type,d.aRisk,d.repl,d.bRisk,d.bAct,STATUS[d.status]].join(' ').toLowerCase().includes(q));
+    [d.names.join(' '),d.type,d.aRisk,d.repl,d.bRisk,d.bAct,d.cRisk,d.dRisk,STATUS[d.status]].join(' ').toLowerCase().includes(q));
   const rows=$('rows');rows.replaceChildren();
   let total=0;
   for(const t of ORDER){
     const group=list.filter(d=>d.type===t);if(!group.length)continue;
-    const g=el('tr','group');const gc=el('td',null,t);gc.colSpan=4;g.append(gc);rows.append(g);
+    const g=el('tr','group');const gc=el('td',null,t);gc.colSpan=span();g.append(gc);rows.append(g);
     for(const d of group){
       total+=d.names.length;
       const tr=document.createElement('tr');
@@ -339,11 +374,13 @@ function render(){
       const c3=el('td','colB');c3.dataset.label='Scenario B';
       c3.append(el('span','pill '+d.bLevel,BLEVEL[d.bLevel]),el('div','risk',d.bRisk));
       if(d.bAct)c3.append(el('span','act',d.bAct));
-      const c4=el('td');c4.dataset.label='Replacement / guidance';c4.append(el('div','repl',d.repl));
-      tr.append(c1,c2,c3,c4);rows.append(tr);
+      const c4=el('td');c4.dataset.label='Replacement / guidance (A–C only)';c4.append(el('div','repl',d.repl));
+      const cc=el('td','colC');cc.dataset.label='Scenario C';cc.append(el('div','risk',d.cRisk));
+      const cd=el('td','colD');cd.dataset.label='Scenario D';cd.append(el('div','risk',d.dRisk));
+      tr.append(c1,c2,c3,cc,cd,c4);rows.append(tr);
     }
   }
-  if(!list.length){const tr=el('tr');const td=el('td','empty','No matching algorithms. Try a different search or clear the filters.');td.colSpan=4;tr.append(td);rows.append(tr)}
+  if(!list.length){const tr=el('tr');const td=el('td','empty','No matching algorithms. Try a different search or clear the filters.');td.colSpan=span();tr.append(td);rows.append(tr)}
   const all=data.reduce((s,d)=>s+d.names.length,0);
   $('count').textContent=total+' of '+all+' algorithms';
   document.querySelectorAll('.stat').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.status===state.status)));
@@ -354,8 +391,9 @@ $('type').addEventListener('input',e=>{state.type=e.target.value;render()});
 $('clear').onclick=()=>{state.q=state.type=state.status='';$('search').value='';$('type').value='';render()};
 document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
-  document.body.classList.toggle('onlyA',b.dataset.view==='A');
-  document.body.classList.toggle('onlyB',b.dataset.view==='B');
+  view=b.dataset.view;
+  for(const s of 'ABCD')document.body.classList.toggle('only'+s,view===s);
+  render();
 });
 render();
 </script>
