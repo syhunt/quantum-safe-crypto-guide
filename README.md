@@ -57,6 +57,8 @@ The good news is that the replacements are already standardized. NIST published 
 
 December 4, 2026 — Expanded from two to four scenarios. Added P = BQP and P = NP stress tests, per-algorithm impacts and scenario-specific guidance. Reports claim a currently galactic P = BQP algorithm was disclosed to intelligence officials, that a practical implementation may follow, and that NSA/NIST actions may soften the impact. These claims are unverified: no public proof, practical implementation or attack benchmarks have been established here. Polynomial time does not guarantee practical runtime, and optimization is not guaranteed. Accelerated PQC deployment can mitigate Scenario C if the chosen primitives remain secure; it cannot by itself resolve Scenario D. Scenario D is a separate theoretical stress test, not a claim made by the reported P = BQP discovery.
 
+P-256 update (December 4, 2026): Reports of a practical break of NIST P-256 (secp256r1 / prime256v1) remain unverified. Bruce Schneier reported a source claiming a break on December 3; that report alone does not establish practical exploitation. No public attack method, reproducible demonstration or resource estimates were identified. If a practical discrete-log attack is confirmed, ECDSA P-256 signatures could be forged and ECDH/ECDHE P-256 shared secrets recovered, including from recorded handshakes. Other curves (including Curve25519, secp256k1, P-384 and P-521), RSA and PQC are not established as broken by this claim. Prioritize inventory and migration of P-256 deployments; retain the four-scenario framework. [Reporting and context](https://runtimewire.com/article/bruce-schneier-says-a-reliable-source-told-him-ecc-p-256-was-broken).
+
 ## Scenarios and timeline
 
 | | Description |
@@ -79,6 +81,7 @@ December 4, 2026 — Expanded from two to four scenarios. Added P = BQP and P = 
 
 | Scenario B level | Meaning |
 |---|---|
+| ⚠️ **Reported break (unverified)** | Specific practical-break claim; prioritize validation and migration, not proof of compromise |
 | ⬆️ **Elevated priority** | Directly affected by a hypothetical break |
 | ❔ **Conditional** | Affected only if related problems also advance |
 | ➖ **No change** | No additional impact established |
@@ -91,7 +94,7 @@ December 4, 2026 — Expanded from two to four scenarios. Added P = BQP and P = 
 
 | Status | Algorithms |
 |---|---|
-| 🔴 Replace | 30 |
+| 🔴 Replace | 32 |
 | 🟡 Review | 5 |
 | 🟢 Retain | 22 |
 | 🔵 Adopt | 10 |
@@ -113,8 +116,9 @@ December 4, 2026 — Expanded from two to four scenarios. Added P = BQP and P = 
 | Algorithm | Scenario A | Scenario B | Scenario C | Scenario D | Replacement / guidance (A–C) |
 |---|---|---|---|---|---|
 | `DH` `DHE` | 🔴 **Replace**: quantum-vulnerable | ❔ **Conditional**: only if finite-field discrete-log methods advance. → Accelerate migration | Classical attack if practical | Computational security undermined | ML-KEM-768 |
-| `ECDH` `ECDHE` `X25519` | 🔴 **Replace**: quantum-vulnerable | ⬆️ **Elevated**: affected if elliptic-curve discrete logs are weakened. → Prioritize PQC key establishment | Classical attack if practical | Computational security undermined | ML-KEM-768; hybrid X25519MLKEM768 during transition |
-| `X448` | 🔴 **Replace**: quantum-vulnerable | ⬆️ **Elevated**: affected if elliptic-curve discrete logs are weakened. → Prioritize PQC key establishment | Classical attack if practical | Computational security undermined | ML-KEM-1024 |
+| `ECDH` `ECDHE` `X25519` (other curves) | 🔴 **Replace**: quantum-vulnerable | ❔ **Conditional**: P-256 claim does not establish a break of other curves; broader ECC attack possible | Classical attack if practical | Computational security undermined | ML-KEM-768; hybrid X25519MLKEM768 during transition |
+| `ECDH P-256` `ECDHE P-256` | 🔴 **Replace**: quantum-vulnerable | ⚠️ **Reported break (unverified)**: possible shared-secret recovery and retrospective decryption if practical | Classical attack if practical | Computational security undermined | ML-KEM-768; hybrid X25519MLKEM768 during transition |
+| `X448` | 🔴 **Replace**: quantum-vulnerable | ❔ **Conditional**: depends on whether the attack extends to these curves | Classical attack if practical | Computational security undermined | ML-KEM-1024 |
 | `X25519MLKEM768 (hybrid)` | 🔵 **Adopt**: hybrid; stays secure if either component holds | ➖ **No change**: the ML-KEM half can still protect the session if secure and correctly combined. → Recommended transition choice | Classical component falls; ML-KEM remains conditional | Computational security undermined | Adopt now for TLS 1.3 where supported |
 | `ML-KEM-512` `ML-KEM-768` `ML-KEM-1024` | 🔵 **Adopt**: post-quantum standard · FIPS 203 (final) | ➖ **No change**: no practical break known; resistance to AI-found attacks not guaranteed. → Adopt; monitor lattice cryptanalysis | No automatic break; monitor cryptanalysis | Computational security undermined | Adopt; ML-KEM-768 is the common default |
 | `HQC` | 🟣 **Watch**: selected by NIST in 2025 as a backup KEM; standard in development | ➖ **No change**: code-based, so independent of lattice assumptions. → Monitor as a non-lattice fallback | No automatic break; monitor cryptanalysis | Computational security undermined | Track for algorithm diversity; not yet a final FIPS |
@@ -125,10 +129,11 @@ December 4, 2026 — Expanded from two to four scenarios. Added P = BQP and P = 
 |---|---|---|---|---|---|
 | `RSA-PSS` `RSA PKCS#1 v1.5` | 🔴 **Replace**: quantum-vulnerable | ⬆️ **Elevated**: signature forgery possible if RSA falls. → Prioritize, starting with long-lived roots and code signing | Classical attack if practical | Computational security undermined | ML-DSA-65 or ML-DSA-87 |
 | `DSA` | 🔴 **Replace**: quantum-vulnerable; no longer approved for new signatures (FIPS 186-5) | ❔ **Conditional**: only if finite-field discrete-log methods advance. → Replace | Classical attack if practical | Computational security undermined | ML-DSA-65 |
-| `ECDSA P-256` `Ed25519` | 🔴 **Replace**: quantum-vulnerable; deprecated by NIST after 2030 | ⬆️ **Elevated**: private-key recovery possible if ECC falls. → Prioritize ML-DSA or SLH-DSA | Classical attack if practical | Computational security undermined | ML-DSA-44 or ML-DSA-65 |
-| `ECDSA P-384` | 🔴 **Replace**: quantum-vulnerable | ⬆️ **Elevated**: private-key recovery possible if ECC falls. → Prioritize signature migration | Classical attack if practical | Computational security undermined | ML-DSA-65 |
-| `ECDSA P-521` `Ed448` | 🔴 **Replace**: quantum-vulnerable | ⬆️ **Elevated**: private-key recovery possible if ECC falls. → Prioritize signature migration | Classical attack if practical | Computational security undermined | ML-DSA-87 |
-| `ECDSA secp256k1` `Schnorr (ECC)` `BLS` | 🔴 **Replace**: quantum-vulnerable; common in blockchains | ⬆️ **Elevated**: depends on the specific mathematical advance. → Plan protocol-level migration early | Classical attack if practical | Computational security undermined | ML-DSA or SLH-DSA; requires protocol changes |
+| `ECDSA P-256` (secp256r1 / prime256v1) | 🔴 **Replace**: quantum-vulnerable; deprecated by NIST after 2030 | ⚠️ **Reported break (unverified)**: possible private-key recovery and signature forgery if practical | Classical attack if practical | Computational security undermined | ML-DSA-44 or ML-DSA-65; SLH-DSA alternative |
+| `Ed25519` | 🔴 **Replace**: quantum-vulnerable; deprecated by NIST after 2030 | ❔ **Conditional**: distinct curve; broader ECC attack possible | Classical attack if practical | Computational security undermined | ML-DSA-44 or ML-DSA-65 |
+| `ECDSA P-384` | 🔴 **Replace**: quantum-vulnerable | ❔ **Conditional**: depends on whether the attack extends to these curves | Classical attack if practical | Computational security undermined | ML-DSA-65 |
+| `ECDSA P-521` `Ed448` | 🔴 **Replace**: quantum-vulnerable | ❔ **Conditional**: depends on whether the attack extends to these curves | Classical attack if practical | Computational security undermined | ML-DSA-87 |
+| `ECDSA secp256k1` `Schnorr (ECC)` `BLS` | 🔴 **Replace**: quantum-vulnerable; common in blockchains | ❔ **Conditional**: depends on whether the attack extends to these curves | Classical attack if practical | Computational security undermined | ML-DSA or SLH-DSA; requires protocol changes |
 | `ML-DSA-44` `ML-DSA-65` `ML-DSA-87` | 🔵 **Adopt**: post-quantum standard · FIPS 204 (final) | ➖ **No change**: no practical break known; resistance to AI-found attacks not guaranteed. → Adopt; monitor lattice cryptanalysis | No automatic break; monitor cryptanalysis | Computational security undermined | Adopt as the general-purpose signature |
 | `SLH-DSA (SPHINCS+)` | 🔵 **Adopt**: post-quantum standard · FIPS 205 (final); large signatures | ➖ **No change**: relies on hash-based security assumptions. → Good hedge against lattice surprises | No automatic break; monitor cryptanalysis | Computational security undermined | Adopt where conservative assurance matters (roots, firmware) |
 | `XMSS` `LMS` | 🔵 **Adopt**: stateful hash-based signatures (NIST SP 800-208) | ➖ **No change**: relies on hash-based security assumptions. → Suitable for controlled signing environments | No automatic break; monitor cryptanalysis | Computational security undermined | Use for firmware and code signing; manage signing state carefully |

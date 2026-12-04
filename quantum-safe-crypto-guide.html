@@ -95,7 +95,7 @@ tr.group td{background:rgba(255,255,255,.015);padding:9px 16px;font-size:11.5px;
 .pill.replace{background:var(--red-bg);color:var(--red)}.pill.review{background:var(--amber-bg);color:var(--amber)}
 .pill.retain{background:var(--green-bg);color:var(--green)}.pill.adopt{background:var(--blue-bg);color:var(--blue)}
 .pill.watch{background:var(--violet-bg);color:var(--violet)}
-.pill.high{background:var(--red-bg);color:var(--red)}.pill.cond{background:var(--amber-bg);color:var(--amber)}
+.pill.reported{color:var(--amber)}.pill.high{background:var(--red-bg);color:var(--red)}.pill.cond{background:var(--amber-bg);color:var(--amber)}
 .pill.none{background:rgba(148,160,178,.12);color:var(--muted)}
 .risk{color:var(--text);font-size:13.5px}
 .act{display:block;color:var(--muted);font-size:12.5px;margin-top:4px}
@@ -177,7 +177,7 @@ main{max-width:1600px}.grid.cols3{grid-template-columns:repeat(2,minmax(0,1fr))}
     </div>
   </section>
 
-  <details class="card update"><summary>Update — December 4, 2026</summary><p>December 4, 2026 — Expanded from two to four scenarios. Added P = BQP and P = NP stress tests, per-algorithm impacts and scenario-specific guidance. Reports claim a currently galactic P = BQP algorithm was disclosed to intelligence officials, that a practical implementation may follow, and that NSA/NIST actions may soften the impact. These claims are unverified: no public proof, practical implementation or attack benchmarks have been established here. Polynomial time does not guarantee practical runtime, and optimization is not guaranteed. Accelerated PQC deployment can mitigate Scenario C if the chosen primitives remain secure; it cannot by itself resolve Scenario D. Scenario D is a separate theoretical stress test, not a claim made by the reported P = BQP discovery.</p><p><a href="https://beincrypto.com/openai-shkreli-p-bqp-encryption-claim/">Reporting on the unverified claim</a> · <a href="https://www.claymath.org/millennium/p-vs-np/">P vs NP background</a></p></details>
+  <details class="card update"><summary>Update — December 4, 2026</summary><p>December 4, 2026 — Expanded from two to four scenarios. Added P = BQP and P = NP stress tests, per-algorithm impacts and scenario-specific guidance. Reports claim a currently galactic P = BQP algorithm was disclosed to intelligence officials, that a practical implementation may follow, and that NSA/NIST actions may soften the impact. These claims are unverified: no public proof, practical implementation or attack benchmarks have been established here. Polynomial time does not guarantee practical runtime, and optimization is not guaranteed. Accelerated PQC deployment can mitigate Scenario C if the chosen primitives remain secure; it cannot by itself resolve Scenario D. Scenario D is a separate theoretical stress test, not a claim made by the reported P = BQP discovery.</p><p>P-256 update (December 4, 2026): Reports of a practical break of NIST P-256 (secp256r1 / prime256v1) remain unverified. Bruce Schneier reported a source claiming a break on December 3; that report alone does not establish practical exploitation. No public attack method, reproducible demonstration or resource estimates were identified. If a practical discrete-log attack is confirmed, ECDSA P-256 signatures could be forged and ECDH/ECDHE P-256 shared secrets recovered, including from recorded handshakes. Other curves (including Curve25519, secp256k1, P-384 and P-521), RSA and PQC are not established as broken by this claim. Prioritize inventory and migration of P-256 deployments; retain the four-scenario framework. <a href="https://runtimewire.com/article/bruce-schneier-says-a-reliable-source-told-him-ecc-p-256-was-broken">Reporting and context</a>.</p><p><a href="https://beincrypto.com/openai-shkreli-p-bqp-encryption-claim/">Reporting on the unverified claim</a> · <a href="https://www.claymath.org/millennium/p-vs-np/">P vs NP background</a></p></details>
   <p class="scope">Scenario A is the baseline. B–D are hypothetical. Replacement guidance applies to A–C only; under D there is no established general-purpose computational replacement.</p>
   <section class="stats" id="stats" aria-label="Filter by Scenario A status"></section>
 
@@ -263,10 +263,12 @@ add('ElGamal',T.ae,'replace','Quantum-vulnerable','ML-KEM + AES-256-GCM',
 /* Key establishment */
 add('DH|DHE',T.ke,'replace','Quantum-vulnerable','ML-KEM-768',
   'cond','Only if finite-field discrete-log methods advance','Accelerate migration');
-add('ECDH|ECDHE|X25519',T.ke,'replace','Quantum-vulnerable','ML-KEM-768; hybrid X25519MLKEM768 during transition',
-  'high','Affected if elliptic-curve discrete logs are weakened','Prioritize PQC key establishment');
+add('ECDH|ECDHE|X25519',T.ke,'replace','Quantum-vulnerable (other curves)','ML-KEM-768; hybrid X25519MLKEM768 during transition',
+  'cond','P-256 claim does not establish a break of other curves; broader ECC attack possible','Prioritize PQC key establishment');
+add('ECDH P-256|ECDHE P-256',T.ke,'replace','Quantum-vulnerable · secp256r1 / prime256v1','ML-KEM-768; hybrid X25519MLKEM768 during transition',
+  'reported','Possible shared-secret recovery and retrospective decryption if practical','Prioritize inventory and migration');
 add('X448',T.ke,'replace','Quantum-vulnerable','ML-KEM-1024',
-  'high','Affected if elliptic-curve discrete logs are weakened','Prioritize PQC key establishment');
+  'cond','Depends on whether the attack extends to these curves','Prioritize PQC key establishment');
 add('X25519MLKEM768 (hybrid)',T.ke,'adopt','Hybrid: stays secure if either component holds','Adopt now for TLS 1.3 where supported',
   'none','The ML-KEM half can still protect the session if secure and correctly combined','Recommended transition choice');
 add('ML-KEM-512|ML-KEM-768|ML-KEM-1024',T.ke,'adopt','Post-quantum standard · FIPS 203 (final)','Adopt; ML-KEM-768 is the common default',
@@ -279,14 +281,16 @@ add('RSA-PSS|RSA PKCS#1 v1.5',T.sig,'replace','Quantum-vulnerable','ML-DSA-65 or
   'high','Signature forgery possible if RSA falls','Prioritize, starting with long-lived roots and code signing');
 add('DSA',T.sig,'replace','Quantum-vulnerable; no longer approved for new signatures (FIPS 186-5)','ML-DSA-65',
   'cond','Only if finite-field discrete-log methods advance','Replace');
-add('ECDSA P-256|Ed25519',T.sig,'replace','Quantum-vulnerable; deprecated by NIST after 2030','ML-DSA-44 or ML-DSA-65',
-  'high','Private-key recovery possible if ECC falls','Prioritize ML-DSA or SLH-DSA');
+add('ECDSA P-256',T.sig,'replace','Quantum-vulnerable · secp256r1 / prime256v1','ML-DSA-44 or ML-DSA-65; SLH-DSA alternative',
+  'reported','Possible private-key recovery and signature forgery if practical','Prioritize inventory and migration');
+add('Ed25519',T.sig,'replace','Quantum-vulnerable','ML-DSA-44 or ML-DSA-65',
+  'cond','Distinct curve; broader ECC attack possible','Prioritize PQC signatures');
 add('ECDSA P-384',T.sig,'replace','Quantum-vulnerable','ML-DSA-65',
-  'high','Private-key recovery possible if ECC falls','Prioritize signature migration');
+  'cond','Depends on whether the attack extends to these curves','Prioritize signature migration');
 add('ECDSA P-521|Ed448',T.sig,'replace','Quantum-vulnerable','ML-DSA-87',
-  'high','Private-key recovery possible if ECC falls','Prioritize signature migration');
+  'cond','Depends on whether the attack extends to these curves','Prioritize signature migration');
 add('ECDSA secp256k1|Schnorr (ECC)|BLS',T.sig,'replace','Quantum-vulnerable; common in blockchains','ML-DSA or SLH-DSA; requires protocol changes',
-  'high','Depends on the specific mathematical advance','Plan protocol-level migration early');
+  'cond','Depends on whether the attack extends to these curves','Plan protocol-level migration early');
 add('ML-DSA-44|ML-DSA-65|ML-DSA-87',T.sig,'adopt','Post-quantum standard · FIPS 204 (final)','Adopt as the general-purpose signature',
   'none','No practical break known; resistance to AI-found attacks not guaranteed','Adopt; monitor lattice cryptanalysis');
 add('SLH-DSA (SPHINCS+)',T.sig,'adopt','Post-quantum standard · FIPS 205 (final); large signatures','Adopt where conservative assurance matters (roots, firmware)',
@@ -333,7 +337,7 @@ let view='all';
 const span=()=>view==='all'?6:3;
 
 const STATUS={replace:'Replace',review:'Review',retain:'Retain',adopt:'Adopt',watch:'Watch'};
-const BLEVEL={high:'Elevated priority',cond:'Conditional',none:'No change'};
+const BLEVEL={reported:'Reported break (unverified)',high:'Elevated priority',cond:'Conditional',none:'No change'};
 const $=id=>document.getElementById(id);
 const state={q:'',type:'',status:''};
 
@@ -357,7 +361,7 @@ function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className
 function render(){
   const q=state.q.toLowerCase();
   const list=data.filter(d=>(!state.type||d.type===state.type)&&(!state.status||d.status===state.status)&&
-    [d.names.join(' '),d.type,d.aRisk,d.repl,d.bRisk,d.bAct,d.cRisk,d.dRisk,STATUS[d.status]].join(' ').toLowerCase().includes(q));
+    [d.names.join(' '),d.type,d.aRisk,d.repl,d.bRisk,d.bAct,BLEVEL[d.bLevel],d.cRisk,d.dRisk,STATUS[d.status]].join(' ').toLowerCase().includes(q));
   const rows=$('rows');rows.replaceChildren();
   let total=0;
   for(const t of ORDER){
